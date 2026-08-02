@@ -1,0 +1,69 @@
+{
+  "_comment": [
+    "USD per 1,000,000 tokens. Every cost figure in results/summary.md traces back to this file.",
+    "`verified` marks whether the rate was confirmed against the provider's public pricing page.",
+    "Unverified rates MUST be checked before any cost number is published — an unverified",
+    "small-model rate directly distorts the headline cost-reduction claim.",
+    "`until` (inclusive, ISO date) marks a promotional rate; evaluation/cost.py selects the",
+    "applicable tier by the timestamp of each call, so a run that straddles the expiry is priced",
+    "correctly rather than uniformly."
+  ],
+  "as_of": "2026-08-02",
+  "models": {
+    "claude-opus-5": {
+      "provider": "anthropic",
+      "input": 5.0,
+      "output": 25.0,
+      "verified": true,
+      "source": "Anthropic model pricing table, cached 2026-06-24"
+    },
+    "claude-sonnet-5": {
+      "provider": "anthropic",
+      "input": 3.0,
+      "output": 15.0,
+      "verified": true,
+      "source": "Anthropic model pricing table, cached 2026-06-24",
+      "promotional": {
+        "input": 2.0,
+        "output": 10.0,
+        "until": "2026-08-31",
+        "note": "Introductory rate. This project's inference run falls inside the window."
+      }
+    },
+    "claude-haiku-4-5": {
+      "provider": "anthropic",
+      "input": 1.0,
+      "output": 5.0,
+      "verified": true,
+      "source": "Anthropic model pricing table, cached 2026-06-24"
+    },
+    "meta-llama/Llama-3.1-8B-Instruct-Turbo": {
+      "provider": "together",
+      "input": 0.18,
+      "output": 0.18,
+      "verified": false,
+      "source": "TODO: confirm against together.ai/pricing before publishing cost numbers"
+    },
+    "llama-3.1-8b-instant": {
+      "provider": "groq",
+      "input": 0.05,
+      "output": 0.08,
+      "verified": false,
+      "source": "TODO: confirm against groq.com/pricing before publishing cost numbers"
+    },
+    "mistralai/Mistral-7B-Instruct-v0.3": {
+      "provider": "together",
+      "input": 0.2,
+      "output": 0.2,
+      "verified": false,
+      "source": "TODO: confirm against together.ai/pricing before publishing cost numbers"
+    },
+    "gpt-4o": {
+      "provider": "openai",
+      "input": 2.5,
+      "output": 10.0,
+      "verified": false,
+      "source": "TODO: confirm against openai.com/api/pricing before publishing cost numbers"
+    }
+  }
+}

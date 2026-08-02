@@ -1,0 +1,61 @@
+{
+  "_comment": [
+    "The three model roles RouteSmith uses. Change these here, not in code.",
+    "",
+    "`small`  — the cheap model the router decides whether to trust.",
+    "`large`  — the frontier fallback. Its quality is the ceiling (PGR = 1.0).",
+    "`judge`  — scores small-model responses on the subjective slice (Tier 3).",
+    "",
+    "Why the judge is a *different, stronger* model than `large`:",
+    "The LLM-judge literature documents self-preference bias — a model scores its",
+    "own family's outputs more favorably. Our judge never sees the large model's",
+    "response (by design, to avoid anchoring), so the classic pairwise",
+    "self-preference case does not arise directly. But the judge's ratings are the",
+    "ceiling on every downstream number, so we spend on the strongest available",
+    "model rather than economizing on the one input that cannot be fixed later.",
+    "Whether that choice was correct is answerable, not assumed: the human-vs-judge",
+    "kappa in evaluation/judge_validation.py measures it."
+  ],
+  "roles": {
+    "small": {
+      "model": "meta-llama/Llama-3.1-8B-Instruct-Turbo",
+      "provider": "together",
+      "max_tokens": 1024,
+      "temperature": 0.0,
+      "note": "Set ROUTESMITH_SMALL_MODEL / ROUTESMITH_SMALL_PROVIDER to override."
+    },
+    "large": {
+      "model": "claude-sonnet-5",
+      "provider": "anthropic",
+      "max_tokens": 1024,
+      "thinking": "disabled",
+      "effort": "medium",
+      "note": [
+        "Extended thinking is DISABLED deliberately. Enabling it would change the",
+        "cost model by roughly an order of magnitude on the output side and would",
+        "make the small/large comparison a reasoning-vs-non-reasoning comparison",
+        "rather than a capability comparison. Stated as a scope limit in",
+        "results/summary.md.",
+        "",
+        "temperature is NOT set: current Claude models reject non-default sampling",
+        "parameters with a 400. See scripts/run_inference.py for how this",
+        "interacts with the project's reproducibility requirement."
+      ]
+    },
+    "judge": {
+      "model": "claude-opus-5",
+      "provider": "anthropic",
+      "max_tokens": 1024,
+      "effort": "medium"
+    }
+  },
+  "generation": {
+    "max_tokens_by_benchmark": {
+      "mmlu": 512,
+      "mbpp": 1024,
+      "arena_hard": 1024
+    },
+    "system_prompt": null,
+    "_system_prompt_note": "No system prompt for either model. Any system prompt would be a confound: it would advantage whichever model it was tuned for, and the routing signal we want is intrinsic model capability on the raw query."
+  }
+}
