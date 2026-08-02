@@ -1,0 +1,35 @@
+# RouteSmith — verified working on Python 3.13.
+# Install with:  python -m pip install -r requirements.txt
+#
+# Every entry below is imported somewhere in the repo. Nothing is listed
+# speculatively: an unused dependency is a small inaccuracy about what the
+# project needs, and it costs a reader time to install.
+
+# --- data ---
+datasets>=4.0                 # benchmark loading (MMLU, MBPP)
+pandas>=2.2                   # notebooks
+numpy>=2.0
+pyarrow>=15.0                 # datasets backend
+
+# --- models / features ---
+scikit-learn>=1.5             # routers, split protocol, metrics
+lightgbm>=4.5                 # gradient-boosted routers
+xgboost>=3.0                  # alternative GBT backend
+sentence-transformers>=3.0    # the embedding control condition
+transformers>=4.44            # GPT-2 tokenizer: token counts + subword-fertility rarity proxy
+torch>=2.4                    # required by sentence-transformers; CPU wheel is sufficient
+
+# --- inference providers (only the ones you hold keys for are needed at runtime) ---
+anthropic>=0.40               # large model + judge
+openai>=1.40                  # small model via Together/Groq/Fireworks base_url override
+huggingface_hub>=0.24
+
+# --- analysis ---
+scipy>=1.13                   # reference stats in tests/
+shap>=0.46                    # tree-model attributions
+matplotlib>=3.9               # all figures
+jupyter>=1.0                  # analysis/*.ipynb
+ipykernel>=6.29
+
+# --- tests ---
+pytest>=8.0
