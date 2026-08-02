@@ -1,0 +1,31 @@
+# Line-ending policy.
+#
+# Without this file the result depends on each contributor's local
+# `core.autocrlf` setting, which is `true` on Git for Windows and `input` or
+# unset elsewhere. That makes line endings a property of who cloned the repo
+# rather than a property of the repo — and produces phantom whole-file diffs
+# when two people edit the same file on different platforms.
+
+# Store LF in the repository for anything Git detects as text. The working copy
+# still follows platform convention on checkout, which is what the
+# "LF will be replaced by CRLF" warning is describing. That part is harmless.
+* text=auto
+
+# These must be LF in the WORKING TREE too, not just in the repository.
+# bash will not run a script with CRLF line endings — it fails with
+#   scripts/run_full_pipeline.sh: line 2: $'\r': command not found
+# which is a confusing failure to debug because the file looks fine in an editor.
+*.sh text eol=lf
+
+# JSON-backed formats: CRLF churns the diff on every save and makes notebook
+# reviews unreadable.
+*.ipynb text eol=lf
+*.json  text eol=lf
+*.jsonl text eol=lf
+
+# Never apply any conversion to these.
+*.png     binary
+*.jpg     binary
+*.npy     binary
+*.joblib  binary
+*.parquet binary
