@@ -183,7 +183,7 @@ def test_blank_and_zero_kept(data):
     ],
 )
 def test_bad_outcomes(data, key, value):
-    if isinstance(value, bool) or isinstance(value, float) and key == "input_tokens":
+    if key == "response" or (key == "input_tokens" and isinstance(value, (bool, float))):
         data[key] = data[key].astype(object)
     data.loc[0, key] = value
     with pytest.raises(ValueError):
