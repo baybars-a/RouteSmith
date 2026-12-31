@@ -1,0 +1,108 @@
+{
+  "inputs_verified": 114,
+  "ledger_streams_checked": 350,
+  "deterministic_sha256": {
+    "calibration.csv": "31720b753d2a7f8b14266d57cc910b2aa925410b03155328af468c7aeb8be359",
+    "cases.csv": "e028e5530f52f16e53728434bf51ad397c63d50a8818db77e60430d6fa424d38",
+    "deadlines.png": "04e0d388b989f26ed00ad07f2530e7f8334d43c1280733b9cdcbf3f19deec746",
+    "decision.csv": "1c1ed1060edde2f5f05a7810a12e286bebe5ec056c301c9a915c28e430d70132",
+    "diagnostic.csv": "3f2fd2c063b367236e1655835f5ba99e7b27a39c6ce50ac0e5c09c9ee6b08039",
+    "metrics.csv": "a6074f6b9576b9ffeb9f1b494ebe9d7b804e933182c8066ae104f8f88b1517dd",
+    "orders.csv": "6feb05104a726a57c39a98a5e6fcd15431483d94ae90a4df021a72f827d29cb3",
+    "paired.csv": "97e4d0a24f0165fbb38d8715586a135740ef11bf7518057d90fa58bfada18eeb"
+  },
+  "evidence": "exploratory",
+  "configuration_sha256": "12a9643fd3bdbbe87cc31596695c9dea80f9ba9b94a8880b86851a1ee2d1908b",
+  "config": {
+    "protocol_sha256": "64be78607339a84e4bd01d150b696e0720a02b2830e1cc847728ab78b7efac03",
+    "deadlines": [
+      5,
+      8,
+      10,
+      12,
+      null
+    ],
+    "targets": [
+      "25%",
+      "50%"
+    ],
+    "seeds": [
+      17,
+      29,
+      43,
+      61,
+      97
+    ],
+    "draws": 2000,
+    "seed": 2026,
+    "families": [
+      "choice",
+      "math",
+      "programming",
+      "reading"
+    ],
+    "pins": {
+      "configs/xroutebench_v2_replication.json": "b143afbb46141ebbb08d83d5670bf1eef1acf46cf649c5f537e90f201f16940d",
+      "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-17.parquet": "36134dc63cce350311fe21fb74edb474b70ee40b251f1419b0428bbf2f2bb2e9",
+      "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-29.parquet": "7108b033adbd187b184cb1e056c2f30b3ecab902796135a5749febd2ed210c9a",
+      "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-43.parquet": "458b5f120ae89cd0cda0525bfd99199df594810c04b8441d0e1c8cd9ef474f04",
+      "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-61.parquet": "9f3796d549fa75af7dc5fa20f8e8f1ed067079597c4bf1680930695277d61f5c",
+      "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-97.parquet": "39f132db423728017a0893450bfb92fa7947e39f50de65f062bc75ea0aadf2ca",
+      "data/raw/xroutebench_v2/held_out.npz": "9d4fc2a8e33468d1d890e58d6760cf0252b3396b7ac9aa395533d3ab60cdb63e",
+      "data/raw/xroutebench_v2/lr.npy": "88ef22ddb8b5d72a9c12e1da0adc98bf8b44189ad7f80d8b3162bbea514a731f",
+      "data/raw/xroutebench_v2/questions.parquet": "20a49656e81bfbd322311264b0e80540e25e505828ba8333ac11d12594bcedea",
+      "data/raw/xroutebench_v2/standard.npz": "bdd9ef489d07d3cb5e859f57da7e88924be8394460a1798fb5d8ecc94dd4e379",
+      "data/raw/xroutebench_v2/status.parquet": "b1b8fa1d96a185918c5811254070d3d94eb1ecfc570a69117c56112ba3324695",
+      "docs/V2_RESULTS.md": "0e540c86af7646eeca8ac93645d9ed8db005402be2a4e55164b1d43dbf862b5c",
+      "results/xroutebench_v2/blank_audit.csv": "c55ef7edbdc804739cec5d3ddec91d8a1459c94dc0976899d125fe22c2d6a48a",
+      "results/xroutebench_v2/contrasts.csv": "8db40d52575a81c61ab68bc43f48cadc0ad5b1dde8b940fe03b69a77e2ce5548",
+      "results/xroutebench_v2/cost_quality.png": "f32a309730fbd7448b2c76585bd15486cecff3deeeba594a509fc14c9d4076ce",
+      "results/xroutebench_v2/dataset_summary.json": "a9b3acc7d6ab0578a763baeedb49f236b6841288c03ea72ebbdab7d625cbfff2",
+      "results/xroutebench_v2/decisions.csv": "7a7a1db758e5b24976ec4d1c4dfd6066331e545e09ceda68c9ea66ed7f7f360a",
+      "results/xroutebench_v2/decomposition.csv": "2d516267dd72a90c3a9c0127a68309cdfa0bccab3816aba93986187471a656f2",
+      "results/xroutebench_v2/latency_quality.png": "585beb419e17d347f7430bb86a455b63f1cd8b4ba1532c29beb0b47f86980560",
+      "results/xroutebench_v2/local_timing.csv": "c2a1771dc9532f961e1b0b48a93183e2f6f60395ef8c9ab3206f37b16d8f938c",
+      "results/xroutebench_v2/manifest.json": "21ecaa395edfd3ff6e2bc4245d81a1f3044df442af9089f8083ef3bb54c29e6a",
+      "results/xroutebench_v2/matched.csv": "a8f34167b57597fef92db806d1c7232d69ef0aa9f9914a0f2179677199692092",
+      "results/xroutebench_v2/metrics.csv": "a089a41ff923647971746b5c54c9da577d90f3c99499b8cbca35b1be9a1ee6ed",
+      "results/xroutebench_v2/seeds.csv": "d36e1835d7e1b25346871b9bee23de50cfba4535058abaa0e7f8257ca48ad952",
+      "results/xroutebench_v2/v1_reconciliation.csv": "49f6232b346c67f4a00c64778f3839b15931e685abb30796712c3073c7075f22",
+      "results/xroutebench_v2/validation_rules.csv": "cbe8963aa9c179b9e2ebb374970e416bb076c7debf2e8fe736fbf070d93a8448"
+    }
+  },
+  "environment": {
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.4.0",
+      "pandas": "2.3.3",
+      "scipy": "1.17.0",
+      "scikit-learn": "1.8.0",
+      "pyarrow": "23.0.1",
+      "lightgbm": "4.6.0",
+      "matplotlib": "3.10.8",
+      "transformers": "5.9.0",
+      "numba": "0.65.1",
+      "llvmlite": "0.47.0",
+      "tokenizers": "0.22.2"
+    }
+  },
+  "source_sha256": {
+    "configs/xroutebench_v3.json": "12a9643fd3bdbbe87cc31596695c9dea80f9ba9b94a8880b86851a1ee2d1908b",
+    "docs/V3_PROTOCOL.md": "64be78607339a84e4bd01d150b696e0720a02b2830e1cc847728ab78b7efac03",
+    "scripts/run_v3.py": "19e8265908a48eea146cf7361efa568485d0f3e0510f38c7180eb8dd2d11b7ff",
+    "scripts/replicate_v2.py": "c959b84bb4d95890fe6e237376e6ded36321b4d2ff9a3744c531601484b4cd04",
+    "requirements-v3.txt": "5ad7a49e7deb80940bbaa6c2ef2f4d5b7ad12be7c7a2f220a011c31529d4544e",
+    "v3/__init__.py": "53be7e9aa4b811941d9e13c9b130e1bcd2b9e225d2a12c331f1bb440478fcd1c",
+    "v3/audit.py": "d29210185552f281d9bcb147683eb4eca4a0a3e5fa42d7ec2312998bad541acb",
+    "v3/controller.py": "cf50272f46fbe63cda547ff80bfb8da88add32fef2b832a2e61a625da0c35e85",
+    "v3/diagnostic.py": "925be66797753bc01e0402e1875861e58410a66118e8024bf16e37ca59b290cc",
+    "v3/engineering.py": "57b95c2ed24fbf339af80905611aa79bbd84712c400c8f6f05c9169863c04935",
+    "v3/fiction.py": "9490e67dafa046ff885188cb9a9809c8732e97c373389f5f4236021d4eee0a08",
+    "v3/inputs.py": "002d4a8a3e5b783f569a427f113271a02f313d5547e43620a65aad78b079376c",
+    "v3/presentation.py": "fade28b55b51192f7dcf290febb939ee7f1c0f074e507dbfe50dfcd665524b94",
+    "v3/prospective.py": "c585f143a8fbda0d905f5373dd8bc9ca47567893cf6c501002380da232844cab"
+  },
+  "repeat_verified": true,
+  "real_replication": "pending separate authorized unseen data"
+}

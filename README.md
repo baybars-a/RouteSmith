@@ -1,224 +1,129 @@
 # RouteSmith
 
-**A learned quality predictor for LLM routing — and a measurement of what interpretability costs.**
+RouteSmith uses properties of a prompt to choose a language model before generation. It asks whether **67 interpretable features** earn their cost over a length threshold, a few counts, a local embedding or a fixed model when the workload changes.
 
-Predict whether a cheap 8B model will produce an acceptable answer *before calling it*, so a
-frontier model is only invoked when it's actually needed.
+**Historical result.** On 3,729 xRouteBench test prompts, the four-model logistic router earned 68.94% full credit at an estimated $0.10884 per 1,000 calls. Always choosing GPT‑OSS‑20B earned 69.46% for $0.01449. The strongest evidence for routing came from the simpler decision between two models. A feature-based tree earned 72.29% at $0.10283. That is 0.67 percentage points above a random cheap/premium mix at equal expected spend, an exploratory result.
 
-> **Status — work in progress.** The pipeline is complete and runs end to end; the labeled
-> inference run has not been executed, so **there are no results in this repository yet**.
-> `results/summary.md` renders every pending section as `NOT YET PRODUCED` alongside the command
-> that fills it — by design, so no placeholder number can survive into a draft. What is finished
-> and testable today: 67-feature extraction, six router variants, the PGR/APGR/CPT metric suite,
-> the failure taxonomy, and the generated write-up
-> (`python -m pytest tests/` → 15 passing; `python scripts/smoke_test.py` → 10/10 checks).
+[Results and uncertainty](docs/BENCHMARK_RESULTS.md) · [All strategies](results/xroutebench/summary.md) · [Reproduction](docs/REPRODUCIBILITY.md) · [Error cases](docs/ERROR_ANALYSIS.md) · [Limitations](docs/LIMITATIONS.md)
 
----
+## V3 · Can a retry finish on time?
 
-## The problem
+In exploratory replay, the budget- and time-aware controller trailed the four-count one-call router by **1.50 points at 8 seconds** and led by **2.38 points at 10 seconds**. Its 10-second p95 was 10.35 seconds. Independent replication remains pending.
 
-Every query sent to a frontier model that an 8B model would have handled fine is money burned.
-Every query sent to the 8B model that it botches is quality lost. A router decides which is
-which, before generation, from the query alone.
+Run `python scripts/run_v3.py --smoke` or `python scripts/run_v3.py --repeat` with the pinned local inputs. [Findings and reproduction](docs/V3_RESULTS.md) · [Decision table](results/xroutebench_v3/decision.csv) · [Unseen-panel runner](docs/V3_REPLICATION.md)
 
-Five systems already do this (RouteLLM, Martian, FrugalGPT, AutoMix, Hybrid LLM — reviewed in
-[`research/prior_art.md`](research/prior_art.md)). All five share two gaps:
+## V2 · When is a second call worth it?
 
-1. **Every one of them is a black box.** They route on embeddings or a fine-tuned transformer.
-   Not one publishes an answer to *what property of a query predicts that a small model will
-   fail?*
-2. **Not one validates its labels.** RouteLLM trains on Arena preferences, Hybrid LLM on
-   BARTScore, FrugalGPT on task accuracy, AutoMix on self-verification. None reports an agreement
-   statistic for the label it trains on — so every published number rests on an unmeasured error
-   term.
+On the same previously inspected test set, retrying only blank GPT‑OSS answers with Cogito recovered **340 of 676** blanks. Full credit reached **78.57%** at **$0.14240 per 1,000 requests**, with **11.34 s p95** simulated latency. With one call, predicting incremental gain raised quality at the 25% target but spent more. Its advantage at equal spend was inconclusive. These are exploratory historical estimates.
 
-## What RouteSmith does differently
+```sh
+python scripts/run_v2.py --smoke
+python scripts/run_v2.py --repeat
+python scripts/audit_v2.py
+```
 
-RouteSmith does **not** claim a better cost-quality frontier than RouteLLM. Beating a matrix
-factorization router trained on 120k judge-labeled pairs with a logistic regression on ~10³
-examples is not a realistic goal, and claiming it would be a red flag.
+The smoke test is synthetic and network-free. Full replay needs the local pinned panel and cached GPT‑2 tokenizer. Omit `--repeat` for one run. [Protocol](docs/V2_PROTOCOL.md) · [Results, recommendations and limitations](docs/V2_RESULTS.md) · [Decision table](results/xroutebench_v2/decisions.csv) · [Reproduction record](results/xroutebench_v2/manifest.json)
 
-It claims a different deliverable: **an explanation, validated.**
+## Architecture
 
-| | Prior work | RouteSmith |
-|---|---|---|
-| Router input | Embeddings | 67 interpretable query features; embeddings kept as the **control** |
-| Headline number | Cost saved | Share of the black-box router's performance an explainable router recovers |
-| Error analysis | Error rate | Labeled taxonomy over every routing error, by cause |
-| Label quality | Assumed | Measured: human-vs-judge κ, **and** judge-vs-ground-truth agreement |
-| Error asymmetry | Symmetric | Failure rate reported and used to pick the operating point |
+```mermaid
+flowchart LR
+    A[Prompt] --> B[Feature extraction]
+    B --> C[Routing policy]
+    C --> D[Model selection]
+    D --> E[Offline outcome lookup]
+    E --> F[Cost and quality evaluation]
+    G[(Historical grades and token counts)] --> E
+    H[Live query pool] --> I[Paired provider calls]
+    I --> J[Objective grading and human or judge labels]
+    J --> K[Separate live training and evaluation]
+```
 
-The experiment is not rigged: if interpretable features recover most of the embedding router's
-APGR, that's a strong, deployable, auditable result. If they recover much less, the finding is
-that routing signal is semantic and doesn't reduce to surface features — also a real result,
-also reported. The direction isn't known in advance.
+Only user prompt text enters the replay feature pipeline. Four feature groups describe complexity, knowledge demand, format constraints and linguistic cues. The tokenizer supplies token counts and a subword rarity proxy. MiniLM is the local embedding control. Original paired policies predict whether the cheap candidate succeeds and apply a threshold. Four-way extensions compare a penalized score for each candidate. A validation partition determines the rule before test lookup.
 
----
+The original **live experiment remains pending**. Its provider calls, labels, judge checks, PGR/APGR/CPT and [generated report](results/summary.md) are independent of the historical evaluation. The synthetic smoke tests validate implementation only.
 
-## Results
+## Historical benchmark
 
-There are none yet — see the status note above. When the run completes,
-[`results/summary.md`](results/summary.md) is the write-up and
-`results/figures/pareto_curve.png` is the headline figure. Both are **generated** by
-[`scripts/make_summary.py`](scripts/make_summary.py) and [`analysis/plots.py`](analysis/plots.py)
-from pipeline artifacts, never hand-edited, so the prose and the numbers cannot disagree.
+The primary target is 25% of the gap between cheap and premium validation spend, or $0.12429 per 1,000. Test spend varies. Quality means the fraction receiving full credit under the recorded task grader. Values average five seeds. Intervals use 2,000 paired question-cluster resamples. Estimated savings are relative to fixed Cogito and may come with lower quality. CPU medians are separate local measurements for 128 single prompts. A dash means unmeasured or inapplicable.
 
-What blocks the run: API credentials for the two model providers, verification of the
-small-model token prices in [`models/configs/pricing.json`](models/configs/pricing.json)
-(currently flagged `verified: false`, and they feed the cost axis directly), and 200
-hand-labeled responses to clear the judge-validation gate.
+| Policy | Full credit (95% CI) | USD / 1k | Savings | CPU p50 ms |
+|---|---:|---:|---:|---:|
+| Cheapest · GPT‑OSS‑20B | 69.46% (67.91–70.90) | 0.01449 | 96.8% | — |
+| Validation best and premium · Cogito | 80.32% (78.98–81.59) | 0.45768 | 0.0% | — |
+| Uniform random | 69.24% (68.02–70.46) | 0.20382 | 55.5% | — |
+| Token threshold | 68.92% (67.40–70.44) | 0.15939 | 65.2% | 0.118 |
+| Four-count logistic | 60.54% (59.03–62.08) | 0.08964 | 80.4% | 0.452 |
+| **67-feature logistic** | **68.94% (67.45–70.37)** | **0.10884** | **76.2%** | **1.234** |
+| Same model counts, shuffled | 62.69% (61.39–63.96) | 0.08593 | 81.2% | — |
+| MiniLM logistic | 68.30% (66.83–69.75) | 0.11369 | 75.2% | 21.183 |
+| Two-model 67-feature tree | 72.29% (70.80–73.66) | 0.10283 | 77.5% | 0.710 |
+| Hindsight oracle | 87.40% (86.35–88.39) | 0.06623 | 85.5% | — |
 
----
+The oracle uses logged outcomes and cannot be deployed. The [complete table](results/xroutebench/summary.md) includes every fixed candidate, all five original variants and the expanded policies. [Raw aggregate tables and figures](results/xroutebench/) include realized budget deviations, seed variation, task scores, price scenarios and local timing.
 
-## Quick start
+![Estimated spend and full credit, with frontier and random endpoint mixture](results/xroutebench/figures/pareto.png)
+
+### What changed the conclusion
+
+- **Same target, different expenditure.** The primary router beat four-count logistic by 8.39 points (95% CI 7.34 to 9.47), spending $0.01920 more per 1,000. At its own realized spend it trailed the cheap/premium lottery by 2.83 points. Exact-mix shuffling reduced quality by 6.24 points and also reduced cost.
+- **Two models were often enough.** At the 50% target the paired tree reached 76.71% at $0.24064 per 1,000. That exceeded its target by $0.00616. A random endpoint mix at the same quality would cost about $0.31061. These are historical estimates before local serving costs.
+- **Feature importance depends on the workload.** Format cues and punctuation influenced predictions. Token-only logistic nearly always selected cheap and matched its overall score. With whole families withheld, four-model logistic fell to 62.22%, while the paired feature tree reached 72.37%. Its aggregate performance concealed overspending on math and programming.
+- **The source has a material anomaly.** GPT‑OSS logged zero output tokens on 676 test questions. All received zero credit and remain in the results. [Conditional analysis](docs/ERROR_ANALYSIS.md) explains why excluding them would favor a particular candidate.
+
+![Paired differences after withholding sources and families](results/xroutebench/figures/transfer.png)
+
+## Reproduce
+
+From the repository root in a Python 3.13 environment, run the following. The first full run downloads public Parquet files, GPT‑2 tokenizer assets and MiniLM weights. It needs no inference credentials.
+
+```bash
+python -m pip install -r requirements-replay.txt
+python scripts/run_xroutebench.py --config configs/xroutebench.json
+```
+
+For implementation checks and independent verification use these commands. The smoke test needs no data downloads. The last command needs a completed local replay.
+
+```bash
+python scripts/run_xroutebench.py --smoke
+python -m pytest -q tests
+python scripts/generate_figures.py
+python scripts/audit_xroutebench.py
+```
+
+Read the [dataset audit](docs/DATASET.md), [leakage checks](docs/DATA_LEAKAGE_PREVENTION.md), [design](docs/EXPERIMENT_DESIGN.md), [related work](docs/RELATED_WORK.md) and [validation log](docs/VALIDATION_LOG.md). The [pinned source](https://huggingface.co/datasets/ulab-ai/xRouteBench/tree/ea4b6e1b29d9a734f55f0a637baf326bad6aa681) is from [Feng et al.](https://arxiv.org/abs/2608.06867). Raw data, per-prompt traces and weights remain in ignored local caches.
+
+## Original live protocol
+
+The [design specification](docs/design_spec.md), [prior notes](research/prior_art.md), [model roles](models/configs/models.json) and [prices](models/configs/pricing.json) remain available. The live pipeline pairs MMLU, sanitized MBPP and Arena-Hard prompts with model responses. The live report now requires at least 200 distinct valid human/judge pairs and finite unrounded binary Cohen’s κ ≥ 0.6. V1 documentation describes the earlier gate. Historical replay is independent of judge validation.
 
 ```bash
 python -m pip install -r requirements.txt
-
-# Unit tests for the reported statistics — no API keys, seconds.
-python -m pytest tests/ -v
-
-# Prove the whole pipeline runs — no API keys, no cost, ~3 minutes.
 python scripts/smoke_test.py
-
-# Then set credentials and run for real.
-export ANTHROPIC_API_KEY=...      # large model + judge
-export TOGETHER_API_KEY=...       # small model (or GROQ_API_KEY, FIREWORKS_API_KEY, ...)
-
-bash scripts/run_full_pipeline.sh --pilot   # ~90 queries, cents, proves the wiring
-bash scripts/run_full_pipeline.sh           # the real run
 ```
 
-`scripts/run_full_pipeline.sh --offline` re-derives every published number from cached data
-without calling anything — that's what makes the results reproducible by someone who has the
-data directory but not the keys.
+With independent provider credentials, verified live prices and an isolated grading environment, `bash scripts/run_full_pipeline.sh --pilot` and `bash scripts/run_full_pipeline.sh` start the paid workflow. The MBPP subprocess timeout alone does not isolate untrusted code. `bash scripts/run_full_pipeline.sh --offline` expects previously acquired live artifacts. None of those three live commands is required for historical replay.
 
----
+## Limits and next questions
 
-## How it works
+The replay covers one historical workload and four selected candidates. Exact full credit is stringent for fractional F1. Old token counts, response times and rates cannot establish current bills or latency. Intervals condition on the logged generations and fitted seeds. Local timings reflect one CPU. The [limitations](docs/LIMITATIONS.md) and [repository audit](docs/REPOSITORY_AUDIT.md) describe missing evidence.
 
-```
-   query ──> 67 interpretable features ──> LR / GBT ──> P(small model is acceptable)
-              (~1 ms, no model call)                            │
-                                                    threshold ──┴──> small or large
-```
+A follow-up should preregister the paired tree on a second workload, compare calibrated per-model gains against balanced classifiers, test how much template cues drive transfer, and measure budget drift under live traffic with independently validated labels.
 
-**Phase 0 — prior art.** Five systems reviewed, with their metrics adopted (PGR / APGR / CPT
-from RouteLLM) and their gaps identified. `research/prior_art.md`.
+## Public research evidence
 
-**Phase 1 — data.** Three benchmarks, chosen so the headline doesn't rest on an LLM's opinion:
+This repository includes the V1, V2 and V3 implementations,
+frozen protocols, aggregate results, statistical comparisons,
+figures and original reproducibility manifests.
 
-| Benchmark | Task | Label | Why |
-|---|---|---|---|
-| MMLU | Knowledge MCQ | Exact match | Ground truth, no judge |
-| MBPP-sanitized | Code generation | **Execution** against the benchmark's asserts | The strongest label in the project |
-| Arena-Hard | Open-ended | LLM judge (validated) | Real traffic, selected to separate strong from weak models |
+The original datasets, individual historical examples, private
+evaluation traces, model caches and original review archive remain
+outside the public repository.
 
-Both models answer every query; every call is priced from real token counts into
-`data/cost_log.jsonl`.
+The V1 error analysis and V3 findings are public aggregate editions.
+Archived manifests retain the fingerprints of the original study,
+including privately retained files. Full archival verification
+requires those original authorized inputs.
 
-**Phase 1.3 — labeling, three tiers.** Objective grading wins over everything. ≥200 hand-labeled
-responses validate the LLM judge (pre-registered bar: **κ ≥ 0.6**, set before seeing data). The
-judge also scores the objective slice, which buys a stronger check for free: agreement against
-*ground truth* rather than against another opinion. Both the human and the judge are blind to
-the other model's response and to each other's scores.
-
-**Phase 2 — features.** 67 features across four hypotheses about *why* an 8B model fails —
-complexity, knowledge demand, format constraints, linguistic ambiguity. Word rarity uses GPT-2
-subword fertility (common words are one token, rare ones fragment), so no frequency corpus is
-needed. Extraction is single-digit milliseconds against a 100 ms budget;
-`tests/test_metrics.py` fails the build if p99 exceeds 25 ms, which is what caught the
-per-word tokenizer call that originally cost ~160 ms/query.
-
-**Phase 3 — routers.** Six variants (LR/GBT × interpretable/embedding/combined), 70/15/15 split
-stratified jointly on benchmark and label, 5-fold CV for hyperparameters, test set touched once.
-Three reference curves bound the plot: **oracle** (ceiling), **random** (floor), and
-**length-only** — routing by token count alone, the baseline that decides whether feature
-engineering earned its place.
-
-**Phase 4 — failure analysis.** Every routing error categorized. False positives (quality lost)
-get a cause; false negatives (money wasted) get the feature that made the router flinch. Group
-ablation measures each feature family's worth in **APGR**, not AUC.
-
----
-
-## Things worth knowing before reading the numbers
-
-**PGR can exceed 1.0, and that's not a bug.** The frontier model isn't perfect. On queries where
-the small model succeeds and the large one fails, routing *beats* always-large — our oracle
-reaches PGR ≈ 1.11 (104% quality retention). This is the mechanism behind Martian's "beats GPT-4
-by routing" claim. It isn't clamped; clamping would hide the most interesting region of the plot.
-
-**The failure rate is a separate number from PGR.** PGR treats both error directions
-symmetrically; routing a query to the small model and getting a bad answer is not symmetric with
-wasting money. The recommended operating point is chosen under an explicit quality floor, stated
-in advance — not by maximizing a blended score after seeing the data.
-
-**Quality metrics use binary acceptability, not the 1–5 scale.** The dataset mixes objective
-outcomes with judged scores; averaging a projected 5 against a judged 4 would produce a number
-with no defined units. The rubric scale is reported separately as a robustness check.
-
-**`temperature=0` isn't available on the large model.** Current Claude models reject non-default
-sampling parameters. Raw responses are cached so every number is reproducible from stored
-artifacts, but a fresh generation run wouldn't be bit-identical. See `llm/client.py`.
-
----
-
-## Repository
-
-```
-routesmith/
-├── research/prior_art.md          Phase 0 — five systems, and where RouteSmith fits
-├── data/
-│   ├── loaders/                   MMLU, MBPP, Arena-Hard -> one schema
-│   ├── schema.py                  RoutingExample; JSONL round-trip at every stage boundary
-│   ├── responses/                 raw model responses
-│   ├── human_labels.jsonl         Tier 2
-│   └── cost_log.jsonl             every API call, priced
-├── llm/                           provider clients (Anthropic SDK; OpenAI protocol for the rest)
-├── features/
-│   ├── extract.py                 67 interpretable features
-│   └── embed.py                   the control condition
-├── models/
-│   ├── train.py                   six routers + three references
-│   └── configs/                   models and pricing as data, not code
-├── evaluation/
-│   ├── grade_objective.py         exact match + sandboxed execution
-│   ├── judge.py                   blind LLM judge, structured output
-│   ├── judge_validation.py        κ, ρ, bootstrap CIs (hand-rolled; see tests/)
-│   ├── label.py                   tier precedence + the Phase 1.3 checkpoint
-│   ├── system_metrics.py          PGR / APGR / CPT / Pareto / failure rate
-│   └── cost.py                    the ledger
-├── analysis/
-│   ├── failure_analysis.py        -> failure_taxonomy.md
-│   ├── feature_importance.py      coefficients, SHAP, ablation
-│   ├── plots.py                   all figures
-│   └── *.ipynb                    generated by scripts/make_notebooks.py
-├── results/                       summary.md, figures/  (both generated)
-├── tests/test_metrics.py          κ/ρ vs sklearn+scipy, PGR/APGR, latency budget
-└── scripts/
-    ├── build_dataset.py           run_inference.py       run_labeling.py
-    ├── human_label.py             smoke_test.py          make_summary.py
-    └── run_full_pipeline.sh
-```
-
-Two directories deviate from the layout in the project spec, both deliberately: `llm/` exists
-because the inference runner and the judge need identical latency and token accounting, and
-duplicating it would guarantee drift; `analysis/*.py` exists because the notebooks should call
-tested modules rather than reimplement analysis in cells, so every figure is reproducible by a
-script.
-
----
-
-## Constraints this project holds itself to
-
-1. **No infrastructure theater.** No Docker, no FastAPI, no dashboard. Scripts, notebooks, markdown.
-2. **Every number is reproducible.** If it's in the summary, a named script produced it — which is
-   why the summary is generated rather than written.
-3. **Costs tracked religiously.** Every call logged with real token counts; unverified prices are
-   flagged, not silently trusted.
-4. **Interpretability over accuracy.** A logistic regression 2% behind an opaque model is the
-   better result here. The goal is explaining *why* small models fail, not only predicting it.
-5. **Limitations stated up front.** `results/summary.md` §8 is written before anyone asks.
-6. **Prior-art awareness.** Every design decision references whether prior work made the same
-   choice, and why we diverged.
+Synthetic fixtures verify implementation behavior. Independent
+empirical replication on a genuinely unseen workload remains pending.
