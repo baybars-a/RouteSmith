@@ -5,6 +5,8 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .pytest_cache/
+.ruff_cache/
+RouteSmith-offline-review.zip
 
 # --- Private working files ---
 # Draft resume bullets are notes to myself about my own CV, generated from the
@@ -19,16 +21,44 @@ data/embeddings/
 data/raw/
 models/artifacts/
 
-# --- What IS committed, and why ---
-# data/queries.jsonl, data/responses/, data/labeled.jsonl, data/human_labels.jsonl
-# and data/cost_log.jsonl are intentionally NOT ignored. They are the paid
-# artifacts: they cost real money and real hours of hand-labeling to produce,
-# and `run_full_pipeline.sh --offline` re-derives every published number from
-# them without an API key. That is what makes the results reproducible by a
-# reader. Committing them is the point.
-#
-# Add data/*.jsonl here only if a run grows large enough that the repo becomes
-# unwieldy, and if you do, publish them somewhere a reader can still fetch.
+
+# Private credentials and environments
+.env
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Private live evaluation records
+/data/*.jsonl
+/data/responses/
+/data/dataset_manifest.json
+/data/labeling_report.json
+/results/test_predictions.json
+/results/judge_validation.json
+/results/failure_taxonomy.json
+/analysis/failure_taxonomy.md
+
+# Private historical examples and research workspaces
+/results/xroutebench/errors.json
+/results/xroutebench_v3/cases.csv
+/RouteSmith-v2-Codex-prompt.md
+/docs/PORTFOLIO.md
+/runs/
+/work/
+
+# Development output
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+*.log
 
 # --- OS / editor ---
 .DS_Store

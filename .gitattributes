@@ -29,3 +29,16 @@
 *.npy     binary
 *.joblib  binary
 *.parquet binary
+
+# Deterministic source files
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+
+# Preserve exact bytes of frozen research artifacts
+configs/xroutebench_v3.json -text !eol whitespace=cr-at-eol
+results/xroutebench*/*.csv -text !eol whitespace=cr-at-eol
+results/xroutebench*/*.json -text !eol whitespace=cr-at-eol
+results/xroutebench/summary.md -text !eol whitespace=cr-at-eol
+results/xroutebench/figures/*.svg -text !eol whitespace=cr-at-eol,-blank-at-eol
