@@ -1,0 +1,57 @@
+{
+  "protocol_sha256": "64be78607339a84e4bd01d150b696e0720a02b2830e1cc847728ab78b7efac03",
+  "deadlines": [
+    5,
+    8,
+    10,
+    12,
+    null
+  ],
+  "targets": [
+    "25%",
+    "50%"
+  ],
+  "seeds": [
+    17,
+    29,
+    43,
+    61,
+    97
+  ],
+  "draws": 2000,
+  "seed": 2026,
+  "families": [
+    "choice",
+    "math",
+    "programming",
+    "reading"
+  ],
+  "pins": {
+    "configs/xroutebench_v2_replication.json": "b143afbb46141ebbb08d83d5670bf1eef1acf46cf649c5f537e90f201f16940d",
+    "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-17.parquet": "36134dc63cce350311fe21fb74edb474b70ee40b251f1419b0428bbf2f2bb2e9",
+    "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-29.parquet": "7108b033adbd187b184cb1e056c2f30b3ecab902796135a5749febd2ed210c9a",
+    "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-43.parquet": "458b5f120ae89cd0cda0525bfd99199df594810c04b8441d0e1c8cd9ef474f04",
+    "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-61.parquet": "9f3796d549fa75af7dc5fa20f8e8f1ed067079597c4bf1680930695277d61f5c",
+    "data/raw/xroutebench/13ea4577842e6cbf2577/standard/1.0/actions-97.parquet": "39f132db423728017a0893450bfb92fa7947e39f50de65f062bc75ea0aadf2ca",
+    "data/raw/xroutebench_v2/held_out.npz": "9d4fc2a8e33468d1d890e58d6760cf0252b3396b7ac9aa395533d3ab60cdb63e",
+    "data/raw/xroutebench_v2/lr.npy": "88ef22ddb8b5d72a9c12e1da0adc98bf8b44189ad7f80d8b3162bbea514a731f",
+    "data/raw/xroutebench_v2/questions.parquet": "20a49656e81bfbd322311264b0e80540e25e505828ba8333ac11d12594bcedea",
+    "data/raw/xroutebench_v2/standard.npz": "bdd9ef489d07d3cb5e859f57da7e88924be8394460a1798fb5d8ecc94dd4e379",
+    "data/raw/xroutebench_v2/status.parquet": "b1b8fa1d96a185918c5811254070d3d94eb1ecfc570a69117c56112ba3324695",
+    "docs/V2_RESULTS.md": "0e540c86af7646eeca8ac93645d9ed8db005402be2a4e55164b1d43dbf862b5c",
+    "results/xroutebench_v2/blank_audit.csv": "c55ef7edbdc804739cec5d3ddec91d8a1459c94dc0976899d125fe22c2d6a48a",
+    "results/xroutebench_v2/contrasts.csv": "8db40d52575a81c61ab68bc43f48cadc0ad5b1dde8b940fe03b69a77e2ce5548",
+    "results/xroutebench_v2/cost_quality.png": "f32a309730fbd7448b2c76585bd15486cecff3deeeba594a509fc14c9d4076ce",
+    "results/xroutebench_v2/dataset_summary.json": "a9b3acc7d6ab0578a763baeedb49f236b6841288c03ea72ebbdab7d625cbfff2",
+    "results/xroutebench_v2/decisions.csv": "7a7a1db758e5b24976ec4d1c4dfd6066331e545e09ceda68c9ea66ed7f7f360a",
+    "results/xroutebench_v2/decomposition.csv": "2d516267dd72a90c3a9c0127a68309cdfa0bccab3816aba93986187471a656f2",
+    "results/xroutebench_v2/latency_quality.png": "585beb419e17d347f7430bb86a455b63f1cd8b4ba1532c29beb0b47f86980560",
+    "results/xroutebench_v2/local_timing.csv": "c2a1771dc9532f961e1b0b48a93183e2f6f60395ef8c9ab3206f37b16d8f938c",
+    "results/xroutebench_v2/manifest.json": "21ecaa395edfd3ff6e2bc4245d81a1f3044df442af9089f8083ef3bb54c29e6a",
+    "results/xroutebench_v2/matched.csv": "a8f34167b57597fef92db806d1c7232d69ef0aa9f9914a0f2179677199692092",
+    "results/xroutebench_v2/metrics.csv": "a089a41ff923647971746b5c54c9da577d90f3c99499b8cbca35b1be9a1ee6ed",
+    "results/xroutebench_v2/seeds.csv": "d36e1835d7e1b25346871b9bee23de50cfba4535058abaa0e7f8257ca48ad952",
+    "results/xroutebench_v2/v1_reconciliation.csv": "49f6232b346c67f4a00c64778f3839b15931e685abb30796712c3073c7075f22",
+    "results/xroutebench_v2/validation_rules.csv": "cbe8963aa9c179b9e2ebb374970e416bb076c7debf2e8fe736fbf070d93a8448"
+  }
+}
