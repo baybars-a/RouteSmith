@@ -41,12 +41,13 @@ CACHE_DIR = Path(__file__).resolve().parents[1] / "data" / "embeddings"
 _MODEL_CACHE: dict[str, object] = {}
 
 
-def _load(model_name: str):
-    if model_name not in _MODEL_CACHE:
+def _load(model_name: str, revision: str | None = None, device: str | None = None):
+    key = f"{model_name}@{revision}:{device}"
+    if key not in _MODEL_CACHE:
         from sentence_transformers import SentenceTransformer
 
-        _MODEL_CACHE[model_name] = SentenceTransformer(model_name)
-    return _MODEL_CACHE[model_name]
+        _MODEL_CACHE[key] = SentenceTransformer(model_name, revision=revision, device=device)
+    return _MODEL_CACHE[key]
 
 
 def _cache_path(model_name: str, queries: list[str], cache_dir: Path) -> Path:
@@ -67,14 +68,17 @@ def embed_queries(
     cache_dir: Path | None = None,
     batch_size: int = 64,
     use_cache: bool = True,
+    revision: str | None = None,
+    device: str | None = None,
 ) -> np.ndarray:
     """(n_queries, dim) float32 embedding matrix."""
     cache_dir = Path(cache_dir or CACHE_DIR)
-    path = _cache_path(model_name, queries, cache_dir)
+    key = f"{model_name}@{revision}-{device}" if revision or device else model_name
+    path = _cache_path(key, queries, cache_dir)
     if use_cache and path.exists():
         return np.load(path)
 
-    model = _load(model_name)
+    model = _load(model_name, revision, device)
     vecs = model.encode(
         queries,
         batch_size=batch_size,

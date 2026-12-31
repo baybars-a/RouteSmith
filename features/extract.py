@@ -151,7 +151,7 @@ _LEADING_PRONOUN = re.compile(r"^\s*(?:it|this|that|they|these|those|he|she)\b",
 
 # ---------------------------------------------------------------------- #
 @functools.lru_cache(maxsize=1)
-def _tokenizer():
+def _tokenizer(revision: str | None = None):
     """GPT-2 BPE tokenizer, used for token counts and the rarity proxy.
 
     Cached at module level: constructing it costs ~200ms and doing that per
@@ -159,7 +159,7 @@ def _tokenizer():
     """
     from transformers import AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained("gpt2")
+    tok = AutoTokenizer.from_pretrained("gpt2", **({"revision": revision} if revision else {}))
     # We only ever count tokens -- never feed them to the model -- so the 1024
     # position limit is irrelevant. Raising it suppresses a per-call warning
     # that would otherwise fire on every long Arena-Hard prompt.
@@ -180,6 +180,7 @@ class FeatureExtractor:
     """
 
     use_tokenizer: bool = True
+    tokenizer_revision: str | None = None
 
     # ------------------------------------------------------------------ #
     def extract(self, query: str) -> dict[str, float]:
@@ -205,7 +206,7 @@ class FeatureExtractor:
 
     # -- group: complexity --------------------------------------------- #
     def _complexity(self, q, lower, words, sentences, n_words, n_sent) -> dict[str, float]:
-        n_tok = float(len(_tokenizer().encode(q))) if self.use_tokenizer and q else float(n_words)
+        n_tok = float(len(_tokenizer(self.tokenizer_revision).encode(q))) if self.use_tokenizer and q else float(n_words)
         branching = _count(lower, _BRANCHING)
         looping = _count(lower, _LOOPING)
         return {
@@ -302,7 +303,7 @@ class FeatureExtractor:
         """
         if not self.use_tokenizer or not words:
             return []
-        encoded = _tokenizer()([" " + w for w in words], add_special_tokens=False)
+        encoded = _tokenizer(self.tokenizer_revision)([" " + w for w in words], add_special_tokens=False)
         return [len(ids) for ids in encoded["input_ids"]]
 
     # -- group: format / constraint ------------------------------------ #
@@ -401,7 +402,7 @@ def group_of(name: str) -> str:
 @functools.lru_cache(maxsize=1)
 def feature_names() -> tuple[str, ...]:
     """Stable, sorted feature order. Cached so train and inference cannot drift."""
-    probe = FeatureExtractor().extract("Probe query: if x > 1, list 3 items in JSON.")
+    probe = FeatureExtractor(use_tokenizer=False).extract("Probe query: if x > 1, list 3 items in JSON.")
     return tuple(sorted(probe))
 
 
@@ -411,5 +412,5 @@ def extract_many(queries: list[str], extractor: FeatureExtractor | None = None):
 
     fx = extractor or FeatureExtractor()
     names = feature_names()
-    rows = [[float(fx.extract(q).get(n, 0.0)) for n in names] for q in queries]
+    rows = [[float(row.get(n, 0.0)) for n in names] for row in map(fx.extract, queries)]
     return np.asarray(rows, dtype=float), list(names)
