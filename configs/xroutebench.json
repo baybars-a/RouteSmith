@@ -1,0 +1,60 @@
+{
+  "revision": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681",
+  "configuration": "llmrouter_generic",
+  "sha256": {
+    "llm_candidates/train.parquet": "ba72146533ae68641e382759c90ff5bc53eb903956d4e748b7f3c0111907541f",
+    "llmrouter_generic/train.parquet": "6ae53d6b619396271e345a242bd32c253fc9796a45a75d3c122ad74843f8a7ef",
+    "llmrouter_generic/test.parquet": "cc7f33f03298c734c1f4b3c380d8d9b84dc8723eb0d08f850de033d2645778f4"
+  },
+  "price_source": "ulab-ai/xRouteBench llm_candidates/train.parquet",
+  "units": "USD per million tokens",
+  "selection": "Complete Together training coverage, min training spend, symmetric intermediate 7B and 70B, max training spend. Input then output rates. First cheap, last premium. No discounts.",
+  "models": {
+    "gpt-oss-20b": [
+      0.05,
+      0.2
+    ],
+    "qwen2.5-7b-instruct-turbo": [
+      0.3,
+      0.3
+    ],
+    "llama-3.3-70b-instruct-turbo": [
+      0.88,
+      0.88
+    ],
+    "cogito-v2-1-671b": [
+      1.25,
+      1.25
+    ]
+  },
+  "split_seed": 2026,
+  "seeds": [
+    17,
+    29,
+    43,
+    61,
+    97
+  ],
+  "bootstrap": 2000,
+  "shuffles": 100,
+  "targets": [
+    0,
+    0.05,
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "primary": 0.25,
+  "near": 0.9,
+  "tokenizer_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "router": {
+    "C": 0.1,
+    "n_estimators": 60,
+    "num_leaves": 7,
+    "learning_rate": 0.05,
+    "min_child_samples": 20,
+    "colsample_bytree": 0.8
+  }
+}
