@@ -1,0 +1,19 @@
+name: Offline replay checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    env:
+      HF_HUB_OFFLINE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install numpy scipy pandas pyarrow scikit-learn lightgbm matplotlib psutil pytest
+      # Only the legacy BPE integration and latency tests need neural assets.
+      - run: python -m pytest -q tests -k "not feature_extraction_stays_inside_the_router_budget and not feature_vector_is_finite_and_stable"
+      - run: python scripts/run_xroutebench.py --smoke
