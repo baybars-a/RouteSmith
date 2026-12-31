@@ -1,0 +1,399 @@
+{
+  "revision": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681",
+  "configuration": "llmrouter_generic",
+  "sha256": {
+    "llm_candidates/train.parquet": "ba72146533ae68641e382759c90ff5bc53eb903956d4e748b7f3c0111907541f",
+    "llmrouter_generic/train.parquet": "6ae53d6b619396271e345a242bd32c253fc9796a45a75d3c122ad74843f8a7ef",
+    "llmrouter_generic/test.parquet": "cc7f33f03298c734c1f4b3c380d8d9b84dc8723eb0d08f850de033d2645778f4"
+  },
+  "download_utc": {
+    "llm_candidates/train.parquet": "2026-12-28T08:10:54.664113+00:00",
+    "llmrouter_generic/train.parquet": "2026-12-28T08:10:56.996293+00:00",
+    "llmrouter_generic/test.parquet": "2026-12-28T08:10:59.353432+00:00"
+  },
+  "candidate_count": 18,
+  "pool": {
+    "gpt-oss-20b": "openai/gpt-oss-20b",
+    "qwen2.5-7b-instruct-turbo": "Qwen/Qwen2.5-7B-Instruct-Turbo",
+    "llama-3.3-70b-instruct-turbo": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "cogito-v2-1-671b": "deepcogito/cogito-v2-1-671b"
+  },
+  "train": {
+    "rows": 80802,
+    "groups": 4489,
+    "unique_prompts": 4487,
+    "duplicate_questions": 2,
+    "duplicate_records": 0,
+    "coverage": {
+      "qwen2.5-7b-instruct": 4489,
+      "gemma-2-9b-it": 4489,
+      "llama-3-8b-instruct-lite": 4489,
+      "qwen2.5-7b-instruct-turbo": 4489,
+      "mistral-7b-instruct-v0.3": 4489,
+      "qwen3-next-80b-a3b-instruct": 4489,
+      "llama3-70b-instruct": 4489,
+      "mixtral-8x7b-instruct-v0.1": 4489,
+      "mixtral-8x22b-instruct-v0.1": 4489,
+      "gpt-oss-20b": 4489,
+      "mistral-small-3-24b-instruct": 4489,
+      "llama-4-maverick": 4489,
+      "rnj-1-instruct": 4489,
+      "gpt-oss-120b": 4489,
+      "qwen3-coder-next": 4489,
+      "deepseek-v3.1": 4489,
+      "llama-3.3-70b-instruct-turbo": 4489,
+      "cogito-v2-1-671b": 4489
+    },
+    "missing": {
+      "qwen2.5-7b-instruct": 0,
+      "gemma-2-9b-it": 0,
+      "llama-3-8b-instruct-lite": 0,
+      "qwen2.5-7b-instruct-turbo": 0,
+      "mistral-7b-instruct-v0.3": 0,
+      "qwen3-next-80b-a3b-instruct": 0,
+      "llama3-70b-instruct": 0,
+      "mixtral-8x7b-instruct-v0.1": 0,
+      "mixtral-8x22b-instruct-v0.1": 0,
+      "gpt-oss-20b": 0,
+      "mistral-small-3-24b-instruct": 0,
+      "llama-4-maverick": 0,
+      "rnj-1-instruct": 0,
+      "gpt-oss-120b": 0,
+      "qwen3-coder-next": 0,
+      "deepseek-v3.1": 0,
+      "llama-3.3-70b-instruct-turbo": 0,
+      "cogito-v2-1-671b": 0
+    },
+    "tasks": {
+      "math": 450,
+      "openbook_qa": 450,
+      "mmlu": 450,
+      "gsm8k": 450,
+      "arc_challenge": 450,
+      "boolq": 400,
+      "squad": 400,
+      "hellaswag": 400,
+      "commonsense_qa": 400,
+      "mbpp": 337,
+      "human_eval": 132,
+      "aime_2020_2024": 107,
+      "mmlu_pro": 63
+    },
+    "distributions": {
+      "input_tokens": {
+        "min": 32.0,
+        "p50": 114.0,
+        "p95": 430.0,
+        "max": 1047.0,
+        "mean": 160.0846513700156,
+        "zero": 0
+      },
+      "output_tokens": {
+        "min": 0.0,
+        "p50": 44.0,
+        "p95": 470.0,
+        "max": 901.0,
+        "mean": 114.54965223633079,
+        "zero": 948
+      },
+      "token_num": {
+        "min": 38.0,
+        "p50": 234.0,
+        "p95": 639.0,
+        "max": 1638.0,
+        "mean": 274.63430360634635,
+        "zero": 0
+      },
+      "response_time": {
+        "min": 0.114,
+        "p50": 1.23,
+        "p95": 7.889949999999997,
+        "max": 91.295,
+        "mean": 2.378350981411351,
+        "zero": 0
+      },
+      "performance": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.6218997176838759,
+        "zero": 25441
+      }
+    },
+    "scores_by_metric": {
+      "GSM8K": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.646818272491522,
+        "zero": 3541,
+        "full": 6485,
+        "n": 10026
+      },
+      "MATH": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.4533333333333333,
+        "zero": 4428,
+        "full": 3672,
+        "n": 8100
+      },
+      "code_eval": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.4408907841743663,
+        "zero": 4720,
+        "full": 3722,
+        "n": 8442
+      },
+      "em_mc": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.7365097588978186,
+        "zero": 12393,
+        "full": 34641,
+        "n": 47034
+      },
+      "f1_score": {
+        "min": 0.0,
+        "p50": 0.199999999999999,
+        "p95": 0.6000000000000001,
+        "max": 1.0,
+        "mean": 0.24038069281840718,
+        "zero": 359,
+        "full": 78,
+        "n": 7200
+      }
+    }
+  },
+  "test": {
+    "rows": 67122,
+    "groups": 3729,
+    "unique_prompts": 3729,
+    "duplicate_questions": 0,
+    "duplicate_records": 0,
+    "coverage": {
+      "qwen2.5-7b-instruct": 3729,
+      "gemma-2-9b-it": 3729,
+      "llama-3-8b-instruct-lite": 3729,
+      "qwen2.5-7b-instruct-turbo": 3729,
+      "mistral-7b-instruct-v0.3": 3729,
+      "qwen3-next-80b-a3b-instruct": 3729,
+      "llama3-70b-instruct": 3729,
+      "mixtral-8x7b-instruct-v0.1": 3729,
+      "mixtral-8x22b-instruct-v0.1": 3729,
+      "gpt-oss-20b": 3729,
+      "mistral-small-3-24b-instruct": 3729,
+      "llama-4-maverick": 3729,
+      "rnj-1-instruct": 3729,
+      "gpt-oss-120b": 3729,
+      "qwen3-coder-next": 3729,
+      "deepseek-v3.1": 3729,
+      "llama-3.3-70b-instruct-turbo": 3729,
+      "cogito-v2-1-671b": 3729
+    },
+    "missing": {
+      "qwen2.5-7b-instruct": 0,
+      "gemma-2-9b-it": 0,
+      "llama-3-8b-instruct-lite": 0,
+      "qwen2.5-7b-instruct-turbo": 0,
+      "mistral-7b-instruct-v0.3": 0,
+      "qwen3-next-80b-a3b-instruct": 0,
+      "llama3-70b-instruct": 0,
+      "mixtral-8x7b-instruct-v0.1": 0,
+      "mixtral-8x22b-instruct-v0.1": 0,
+      "gpt-oss-20b": 0,
+      "mistral-small-3-24b-instruct": 0,
+      "llama-4-maverick": 0,
+      "rnj-1-instruct": 0,
+      "gpt-oss-120b": 0,
+      "qwen3-coder-next": 0,
+      "deepseek-v3.1": 0,
+      "llama-3.3-70b-instruct-turbo": 0,
+      "cogito-v2-1-671b": 0
+    },
+    "tasks": {
+      "mbpp": 500,
+      "math": 500,
+      "gsm8k": 500,
+      "mmlu_pro": 500,
+      "openbook_qa": 500,
+      "arc_challenge": 500,
+      "mmlu": 500,
+      "commonsense_qa": 50,
+      "boolq": 50,
+      "squad": 50,
+      "hellaswag": 50,
+      "human_eval": 16,
+      "aime_2020_2024": 13
+    },
+    "distributions": {
+      "input_tokens": {
+        "min": 33.0,
+        "p50": 100.0,
+        "p95": 304.0,
+        "max": 2370.0,
+        "mean": 128.3791901314025,
+        "zero": 0
+      },
+      "output_tokens": {
+        "min": 0.0,
+        "p50": 81.0,
+        "p95": 524.0,
+        "max": 1095.0,
+        "mean": 147.96925002234738,
+        "zero": 1120
+      },
+      "token_num": {
+        "min": 39.0,
+        "p50": 223.0,
+        "p95": 676.0,
+        "max": 3344.0,
+        "mean": 276.3484401537499,
+        "zero": 0
+      },
+      "response_time": {
+        "min": 0.123,
+        "p50": 1.7065,
+        "p95": 9.048899999999994,
+        "max": 90.574,
+        "mean": 2.883351524090462,
+        "zero": 0
+      },
+      "performance": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.6212148284230126,
+        "zero": 24803
+      }
+    },
+    "scores_by_metric": {
+      "GSM8K": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.7334849469352394,
+        "zero": 2461,
+        "full": 6773,
+        "n": 9234
+      },
+      "MATH": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.40044444444444444,
+        "zero": 5396,
+        "full": 3604,
+        "n": 9000
+      },
+      "code_eval": {
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.499031007751938,
+        "zero": 4653,
+        "full": 4635,
+        "n": 9288
+      },
+      "em_mc": {
+        "min": 0.0,
+        "p50": 1.0,
+        "p95": 1.0,
+        "max": 1.0,
+        "mean": 0.6845736434108527,
+        "zero": 12207,
+        "full": 26493,
+        "n": 38700
+      },
+      "f1_score": {
+        "min": 0.0,
+        "p50": 0.16666666666666602,
+        "p95": 0.533333333333333,
+        "max": 1.0,
+        "mean": 0.2135352371216138,
+        "zero": 86,
+        "full": 8,
+        "n": 900
+      }
+    }
+  },
+  "exact_train_test_overlap": 0,
+  "near_training_removed": 13,
+  "exclusion_rule": "Keep test first then lowest source ID per exact query. Remove training clusters touching test.",
+  "questions": 8203,
+  "partitions": {
+    "test": {
+      "n": 3729,
+      "clusters": 3722,
+      "tasks": {
+        "mbpp": 500,
+        "math": 500,
+        "gsm8k": 500,
+        "mmlu_pro": 500,
+        "openbook_qa": 500,
+        "arc_challenge": 500,
+        "mmlu": 500,
+        "commonsense_qa": 50,
+        "boolq": 50,
+        "squad": 50,
+        "hellaswag": 50,
+        "human_eval": 16,
+        "aime_2020_2024": 13
+      },
+      "fingerprint": "668832169f842633e9837a98306e2a5349b627f9a16937408320dc8789f6e9dd"
+    },
+    "train": {
+      "n": 3581,
+      "clusters": 3567,
+      "tasks": {
+        "gsm8k": 369,
+        "openbook_qa": 360,
+        "math": 359,
+        "mmlu": 353,
+        "arc_challenge": 340,
+        "squad": 332,
+        "hellaswag": 317,
+        "boolq": 317,
+        "commonsense_qa": 315,
+        "mbpp": 277,
+        "human_eval": 105,
+        "aime_2020_2024": 83,
+        "mmlu_pro": 54
+      },
+      "fingerprint": "e63f78f4a04e73480a7b02f358099edf3b1eebfd70c86d6827733c4670862472"
+    },
+    "validation": {
+      "n": 893,
+      "clusters": 892,
+      "tasks": {
+        "arc_challenge": 107,
+        "mmlu": 97,
+        "math": 89,
+        "openbook_qa": 89,
+        "commonsense_qa": 85,
+        "hellaswag": 83,
+        "boolq": 81,
+        "gsm8k": 81,
+        "squad": 67,
+        "mbpp": 55,
+        "human_eval": 27,
+        "aime_2020_2024": 23,
+        "mmlu_pro": 9
+      },
+      "fingerprint": "62ecb7ad0be707f9e765d87cf937d8af7dd9fdc7d58047fad475476b3a1df6c4"
+    }
+  }
+}

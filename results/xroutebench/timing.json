@@ -1,0 +1,11 @@
+{
+  "n": 128,
+  "seed": 17,
+  "peak_process_mib": 1079.65625,
+  "tokenizer_init_ms": 7865.539399981499,
+  "encoder_init_ms": 133.98459994792938,
+  "first_extract_ms": 2.279800057411194,
+  "first_encode_ms": 85.50960004329681,
+  "memory_lookup_p50_ms": 0.000599980354309082,
+  "memory_lookup_p95_ms": 0.000800013542175293
+}

@@ -1,0 +1,9 @@
+# Routing evidence and scope
+
+[Ong et al., RouteLLM](https://arxiv.org/abs/2406.18665) learn a preference decision between GPT-4 and Mixtral. Their [implementation](https://github.com/lm-sys/RouteLLM) includes similarity-weighted ranking, matrix factorization, BERT, a causal classifier and random routing, with cached MMLU, GSM8K and MT-Bench evaluations. They sweep strong-call share and summarize recovery of the two-model quality gap. That proxy makes sense under a large price gap but can miss length effects. Calibration can drift across workloads.
+
+[Li et al., LLMRouterBench](https://aclanthology.org/2026.findings-acl.1881/) compare ten approaches across 21 datasets and 33 models. Their [methods and price tables](https://arxiv.org/pdf/2601.07206) separate lightweight performance experiments and flagship cost experiments, score savings at a single model's quality and study Pareto dominance. Complementarity leaves substantial oracle headroom even when simple baselines are competitive. The ability to identify the right model on a specific prompt is a separate empirical question.
+
+[Feng et al., LLMRouter](https://arxiv.org/abs/2608.06867) provide [xRouteBench](https://huggingface.co/datasets/ulab-ai/xRouteBench), a different corpus. Its generic split records multiple candidates per request and includes historical rates for each token direction. The card suggests a normalized reward trade-off. We report full-credit frequency and dollars separately so a reader can impose their own trade-off.
+
+RouteSmith tests hand-engineered text properties against counts, threshold rules, local MiniLM and prompt-independent allocations under the same logged outcomes. Exact-mix shuffles measure assignment effects and also reprice every call. Replay can establish conditional performance on these records. It cannot establish today's provider quality, effects on future user behavior, the validity of independent judges, or novelty of a routing method.
