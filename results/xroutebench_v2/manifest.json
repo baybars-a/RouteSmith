@@ -1,0 +1,245 @@
+{
+  "cluster_map_sha256": "285c9d224da5b45517465240ceecafbec4fa5d6f40bb0d1dc2cf64e7f59f7542",
+  "compared_cached_clusters": true,
+  "features": {
+    "e168391c069fbd3cd1f6c7afefad631cb93d4105f836b25ce726f82c5249b398.npy": "d11222388779493a41d7f615216e98ea8e7b9a2975cbff758dfd51307b8c2da8"
+  },
+  "partitions": {
+    "test": {
+      "n": 3729,
+      "clusters": 3722,
+      "tasks": {
+        "mbpp": 500,
+        "math": 500,
+        "gsm8k": 500,
+        "mmlu_pro": 500,
+        "openbook_qa": 500,
+        "arc_challenge": 500,
+        "mmlu": 500,
+        "commonsense_qa": 50,
+        "boolq": 50,
+        "squad": 50,
+        "hellaswag": 50,
+        "human_eval": 16,
+        "aime_2020_2024": 13
+      },
+      "fingerprint": "668832169f842633e9837a98306e2a5349b627f9a16937408320dc8789f6e9dd"
+    },
+    "train": {
+      "n": 3581,
+      "clusters": 3567,
+      "tasks": {
+        "gsm8k": 369,
+        "openbook_qa": 360,
+        "math": 359,
+        "mmlu": 353,
+        "arc_challenge": 340,
+        "squad": 332,
+        "hellaswag": 317,
+        "boolq": 317,
+        "commonsense_qa": 315,
+        "mbpp": 277,
+        "human_eval": 105,
+        "aime_2020_2024": 83,
+        "mmlu_pro": 54
+      },
+      "fingerprint": "e63f78f4a04e73480a7b02f358099edf3b1eebfd70c86d6827733c4670862472"
+    },
+    "validation": {
+      "n": 893,
+      "clusters": 892,
+      "tasks": {
+        "arc_challenge": 107,
+        "mmlu": 97,
+        "math": 89,
+        "openbook_qa": 89,
+        "commonsense_qa": 85,
+        "hellaswag": 83,
+        "boolq": 81,
+        "gsm8k": 81,
+        "squad": 67,
+        "mbpp": 55,
+        "human_eval": 27,
+        "aime_2020_2024": 23,
+        "mmlu_pro": 9
+      },
+      "fingerprint": "62ecb7ad0be707f9e765d87cf937d8af7dd9fdc7d58047fad475476b3a1df6c4"
+    }
+  },
+  "audit": {
+    "checked_policy_rows": 168,
+    "paired_cluster_draws": 2000,
+    "test": 3729,
+    "cheap_full": 2590,
+    "cheap_blank": 676,
+    "premium_recoveries": 340,
+    "full_retry_answers": 2930,
+    "full_retry_usd_1k": 0.14239945025476,
+    "full_retry_seconds": 3.899602574416734,
+    "matched_retry_quality": 0.7575271863446338,
+    "primary_and_matched_intervals_verified": true
+  },
+  "config": {
+    "revision": "ea4b6e1b29d9a734f55f0a637baf326bad6aa681",
+    "configuration": "llmrouter_generic",
+    "sha256": {
+      "llm_candidates/train.parquet": "ba72146533ae68641e382759c90ff5bc53eb903956d4e748b7f3c0111907541f",
+      "llmrouter_generic/train.parquet": "6ae53d6b619396271e345a242bd32c253fc9796a45a75d3c122ad74843f8a7ef",
+      "llmrouter_generic/test.parquet": "cc7f33f03298c734c1f4b3c380d8d9b84dc8723eb0d08f850de033d2645778f4"
+    },
+    "price_source": "ulab-ai/xRouteBench llm_candidates/train.parquet",
+    "units": "USD per million tokens",
+    "selection": "Complete Together training coverage, min training spend, symmetric intermediate 7B and 70B, max training spend. Input then output rates. First cheap, last premium. No discounts.",
+    "models": {
+      "gpt-oss-20b": [
+        0.05,
+        0.2
+      ],
+      "qwen2.5-7b-instruct-turbo": [
+        0.3,
+        0.3
+      ],
+      "llama-3.3-70b-instruct-turbo": [
+        0.88,
+        0.88
+      ],
+      "cogito-v2-1-671b": [
+        1.25,
+        1.25
+      ]
+    },
+    "split_seed": 2026,
+    "seeds": [
+      17,
+      29,
+      43,
+      61,
+      97
+    ],
+    "bootstrap": 2000,
+    "shuffles": 100,
+    "targets": [
+      0,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "primary": 0.25,
+    "near": 0.9,
+    "tokenizer_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "router": {
+      "C": 0.1,
+      "n_estimators": 60,
+      "num_leaves": 7,
+      "learning_rate": 0.05,
+      "min_child_samples": 20,
+      "colsample_bytree": 0.8
+    }
+  },
+  "source_sha256": {
+    "configs/xroutebench.json": "b6fd2a19c3bd13d7180df5f654c744709f4a01eaee9f358c5839b369545cdab4",
+    "configs/xroutebench_v2_replication.json": "b143afbb46141ebbb08d83d5670bf1eef1acf46cf649c5f537e90f201f16940d",
+    "data/xroutebench.py": "aa06d5bb934b69fdaf0da55abc87ff4e058497797eee49c944d6e7bd8172e751",
+    "docs/V2_PROTOCOL.md": "e863398016bc80e4ca77a33bd9164ceb20399d5101fe0956b4d7a0ad8e3e0d35",
+    "evaluation/budget_evaluation.py": "3c142a874831d15262e1f327dbfd1a92a03d07b70951059b70441a11916a1b12",
+    "evaluation/cost_model.py": "eed94e459e21d92482db90cbcfab43f5d04c67f94f3b376474c752960c43cd7d",
+    "evaluation/judge_validation.py": "abeae2283f93fbea57e1f14278d8311ecb456388f577d3212c58c874b11c3d12",
+    "evaluation/statistical_analysis.py": "ce4b17f63886fa3b03341950bd14f9a49911726747b4132aed14fb7b64a03277",
+    "evaluation/xroute_experiment.py": "d357b30db302c794b1537f0fec62aa167768df0ba9bb9d53d766a41c8003fe1d",
+    "features/extract.py": "e76cead22b584f15b1005a63defd0bcf632b04e8f4df4f911748dc3d7b9ec3b1",
+    "features/replay.py": "f1f9287eaa7e44ac94bc42ca1f65b4de5905615bfe3715c810c974a7e8220e53",
+    "models/replay.py": "11df0876379739883d961e41bc3a5f57ddab0c5ac03ffffdc6845ed2dca09948",
+    "models/train.py": "94b8966cf1855188498840ac9fca1e0f152ab85ec83629466d43cb93493d4b90",
+    "requirements-replay.txt": "7d1ea99158129e7261f90ddc9018d730911cae24845bef36bd60350097340a5a",
+    "scripts/_bootstrap.py": "506ea9cab8453476796fca5bd314048baf96985aa5b5da478d3c25adf8492437",
+    "scripts/audit_v2.py": "cbab656ec96a67473d28fdab37cbe3ba4a82de90392657b16588ca552803ad96",
+    "scripts/make_summary.py": "a64a927e8e1a93315dbd38f3165b7baddedc6feddd58b11fe414d480f8d32391",
+    "scripts/run_full_pipeline.sh": "d409e415cc78a0da9106591fad5e57d2fa91711d381e2ac85d5e6e4affe2d17e",
+    "scripts/run_v2.py": "d7cf6f56a5dcb0fc82c0454ed9c749b16dcfa2a055cb8b4c2d93f3022c310cea",
+    "scripts/smoke_test.py": "0623b9f9104b4c2949778bb639b7210da3c697e4504d8b1d47c82caa0ef0bc64",
+    "tests/test_v2.py": "af76f29e3611edf86cb74d961b6be95a345a5e40777c97139e0c9249169f695f",
+    "tests/test_v2_judge.py": "1cce4e7488ab732aa308fef8c8b0a312434e98a1ec50b27d82786cfa810b9ffa",
+    "v2/__init__.py": "7d91f549ee80da073faa475033e6fc597359a9b141044a549b7ee7323bd7f2b9",
+    "v2/experiment.py": "c6407f97b4597e82430f08c1cdd387264966c03227f4baafcc4367cc4e5218b7",
+    "v2/panel.py": "b3197987681457edde9dfdd12e3c82e0988de1235c21569a9b0932a5b3ed98ac",
+    "v2/plots.py": "f287a1c32bf80c2ff18b91e1daf22d24d65fe81190147245e7770072caed45e6",
+    "v2/policy.py": "ce14e3a68db0c52d7a439cd6fe3fc7df19b412caa1f1c38dbf390f6a994dda81",
+    "v2/replay.py": "db01f137fc6a509f1d7b9420519931b7bd7a6e0e124da1345cfad1f64cf824ab",
+    "v2/report.py": "5c10ff326016ab7b43dad194a022064b32ee2e95916f14f37087e49b7b224d43"
+  },
+  "preserved_v1_sha256": {
+    "results/xroutebench/ablation_results.csv": "a3625b343b8afaecffd5ed3bca78b9b24e7d430408a0e011d8e16439c098b67b",
+    "results/xroutebench/budget_results.csv": "68858e94213b30e029ff7bd82f61485ffcf6e2e21b0c589f0bb47a4c506dfbaa",
+    "results/xroutebench/dataset_summary.json": "a9b3acc7d6ab0578a763baeedb49f236b6841288c03ea72ebbdab7d625cbfff2",
+    "results/xroutebench/errors.json": "e2e07dfa5d4e76482051a81d066a6d1c06e024dc5d01674cac6f19298a93038c",
+    "results/xroutebench/experiment_manifest.json": "d50ce4abb79dceb10a2205bcc6bac1f8e4005fa1d7d6805007a290e9fbdad7b3",
+    "results/xroutebench/figures/ablation.png": "e40e4e3ba8895a32650563c34cfdd08278347c07500b89eb601e1e6e8cf198cd",
+    "results/xroutebench/figures/ablation.svg": "a84ea21d456471f0de3b95f44e1f273517e8c69a11d6908f21a8941d6724e4d5",
+    "results/xroutebench/figures/allocation.png": "b90b0c17a88805ed9a933ca8114a1ff463e5ef66f9a21febef6bffcf4780db5f",
+    "results/xroutebench/figures/allocation.svg": "d78acca8d19a13992f37b57e7be725023f59c35e29d03351c2c4a8292af72e7f",
+    "results/xroutebench/figures/budgets.png": "9eb436359b6bd4eb45fef2df7db7b3549d68e2660daae07ebc7d8d8ce75e1b99",
+    "results/xroutebench/figures/budgets.svg": "c9864e43bb94453f8db650033eb5af5d85b14f7c66fb4792144cc2057560575b",
+    "results/xroutebench/figures/cost.png": "c6f2ef8113ff1404ce99bc5261e4028397ea5a25e83f30bf1e5321672984fccc",
+    "results/xroutebench/figures/cost.svg": "fa8697629fbeb8af09868aec1e05aa723eb3146f895b27d8eb30421585f63641",
+    "results/xroutebench/figures/importance.png": "83c74b5a95dbb83c3c40a929b3f94e1dc7313ab8c54db2d5851ff3ac30aad612",
+    "results/xroutebench/figures/importance.svg": "b4fac21e55917352f2df43a26951a4443883be334de532e94123d8e3883a67da",
+    "results/xroutebench/figures/latency.png": "d00ec58952008529631ba5713f3ee7d4385c8b1ae239528115b576659a9faf0f",
+    "results/xroutebench/figures/latency.svg": "22a8ea5a63f897a0d251f7db6fc2e56b48497cd9dd827c81ca1df87ac459af24",
+    "results/xroutebench/figures/overhead.png": "9da988e64dcb7ad28ab46701606a6737ea45e93193e2807de215f51e64d2c540",
+    "results/xroutebench/figures/overhead.svg": "7d0428087dc4c267f6d32a96379206d6a6db582a8eef4f22bfdcf5295b917e37",
+    "results/xroutebench/figures/pareto.png": "eca01271d073545f766ea1a127f15fd21c9dc84aa219abada205f5b3f7c4fab1",
+    "results/xroutebench/figures/pareto.svg": "260472a6e38090d8225d146262bd347aa9dfd6fa9fb1888025da9e4f8beb40c0",
+    "results/xroutebench/figures/sensitivity.png": "06cc2533b870d27959f74ac6a08d70bda2598b82f4fe553c7c23df60a994c857",
+    "results/xroutebench/figures/sensitivity.svg": "b572bcdec968c61f12186c4822baad54b5b07356ffe0991fad386dfe39b2ccfb",
+    "results/xroutebench/figures/shuffles.png": "bbdb9540bf499afba4e4dfa90deba9a5c44513e96bdd236d14b9f1ed19946aeb",
+    "results/xroutebench/figures/shuffles.svg": "71485364386e4b8c0e30f926fad673b4c3f46bf4c81c92a854d70b2498e9bed3",
+    "results/xroutebench/figures/tasks.png": "234bf79a5f4bdfe45375c7018357914534661438225c0ecb39efea905313f90e",
+    "results/xroutebench/figures/tasks.svg": "8f363fab3b002c89bb0cd53222018bdb5652379ff0f52bd1a2899b70a0dfe6f8",
+    "results/xroutebench/figures/transfer.png": "423cc0f5035ad9502de48208efe4a60c49dde9f5d25c76ec3182eb7f992c400e",
+    "results/xroutebench/figures/transfer.svg": "0ba4f90cdd4d500e65e531049bc8b0013e6b9f2d088cd792599096b82294b636",
+    "results/xroutebench/fixed_comparison.csv": "f323f8fe76d94e4eec104563db20a26cd3014341fc5335d39f2997d919b5966f",
+    "results/xroutebench/generalization.csv": "9c490c7e6b05f4a8707bb05e58e7950d767c7e6d273363979b0c7f33e2fcc559",
+    "results/xroutebench/importance.csv": "d1ad3e7a57a0e086499a35694a18bf8b665b2043441d5bff21f4b08a7e01dacf",
+    "results/xroutebench/matched.csv": "77975b4f02e5a004e5d59f435e935f46abe9e96ce98b534c41577c8dec7ff96b",
+    "results/xroutebench/metrics.csv": "3d724e947d6a7f323bae2ca4800b7aa500f58cd7149b8cabba222ac66f4a660b",
+    "results/xroutebench/overhead.csv": "494a408e51f29724e5b8ec203e010795a967ad5b8dca98ac49004646e908286e",
+    "results/xroutebench/per_task_metrics.csv": "0933d61895d14e8855f11f70610264094b372ad2f54e5141ff13b8976ea60ae7",
+    "results/xroutebench/permutations.csv": "c07b7899190ec747e60c86d9dca1cca5447225744f487e3a9cd5227cfc2d933f",
+    "results/xroutebench/seeds.csv": "e28a07c87605b4d2b70784e8507ec2f53e078117977eb08c82e8809a227a9311",
+    "results/xroutebench/sensitivity.csv": "cecdffb99afef33f449d7c541f1562b62569259d76f966baad960588d4f7f041",
+    "results/xroutebench/statistical_results.json": "425bb9d51dd68fc1dbb61dab813e17ef6c086f3fd0fc0d4f3db44d53b980bdf5",
+    "results/xroutebench/summary.md": "959cb2c5c39e79ac73305fec0136a0825497fafee1481669474176d8bcc69164",
+    "results/xroutebench/timing.json": "94edd4d9f722e40d4cb408b68547065cfdc48c7b0d46c51804e7e187f16fcb8d",
+    "results/xroutebench/transfer_summary.csv": "b8e36dd4071db88d3fd85b08918c54daae0015f6d699c44b85b339f1daa125cc",
+    "results/xroutebench/zero_output_diagnostic.csv": "2b071497bc9008c841fd40751d766ac7f5a0c2c29ec09d1d24c1678febaf0250",
+    "RouteSmith-offline-review.zip": "12cd2ffc9732b7325a53ee1e7cc1574dca2248c62881786d26ba95b21117639b"
+  },
+  "repeat_verified": true,
+  "deterministic_csv_sha256": {
+    "blank_audit.csv": "c55ef7edbdc804739cec5d3ddec91d8a1459c94dc0976899d125fe22c2d6a48a",
+    "contrasts.csv": "8db40d52575a81c61ab68bc43f48cadc0ad5b1dde8b940fe03b69a77e2ce5548",
+    "decisions.csv": "7a7a1db758e5b24976ec4d1c4dfd6066331e545e09ceda68c9ea66ed7f7f360a",
+    "decomposition.csv": "2d516267dd72a90c3a9c0127a68309cdfa0bccab3816aba93986187471a656f2",
+    "matched.csv": "a8f34167b57597fef92db806d1c7232d69ef0aa9f9914a0f2179677199692092",
+    "metrics.csv": "a089a41ff923647971746b5c54c9da577d90f3c99499b8cbca35b1be9a1ee6ed",
+    "seeds.csv": "d36e1835d7e1b25346871b9bee23de50cfba4535058abaa0e7f8257ca48ad952",
+    "v1_reconciliation.csv": "49f6232b346c67f4a00c64778f3839b15931e685abb30796712c3073c7075f22",
+    "validation_rules.csv": "cbe8963aa9c179b9e2ebb374970e416bb076c7debf2e8fe736fbf070d93a8448"
+  },
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "threads_per_estimator": 1,
+  "packages": {
+    "numpy": "2.4.0",
+    "pandas": "2.3.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "pyarrow": "23.0.1",
+    "lightgbm": "4.6.0",
+    "matplotlib": "3.10.8",
+    "transformers": "5.9.0"
+  }
+}
