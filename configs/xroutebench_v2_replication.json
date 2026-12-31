@@ -1,0 +1,60 @@
+{
+  "protocol": "docs/V2_PROTOCOL.md",
+  "protocol_sha256_lf": "e863398016bc80e4ca77a33bd9164ceb20399d5101fe0956b4d7a0ad8e3e0d35",
+  "status": "pending",
+  "purpose": "Prospective external replay with frozen V2 fits and validation decisions",
+  "training_config": "configs/xroutebench.json",
+  "frozen_rules": "results/xroutebench_v2/validation_rules.csv",
+  "family_excluded": "none",
+  "fit": "Reconstruct the five original fit samples from the pinned panel with the recorded software and source fingerprints. Never fit or calibrate on replication outcomes.",
+  "candidates": [
+    "gpt-oss-20b",
+    "cogito-v2-1-671b"
+  ],
+  "price_basis": "Original historical USD per million input and output tokens in training_config",
+  "required_panel": [
+    "source_split",
+    "embedding_id",
+    "query",
+    "task_name",
+    "family",
+    "model_name",
+    "performance",
+    "response",
+    "response_time",
+    "input_tokens",
+    "output_tokens"
+  ],
+  "acceptance": "Previously uninspected, complete paired outcomes for identical prompts and rubrics. Exclude clusters touching the original panel at the frozen 0.90 threshold before inspecting grades. Freeze source and SHA-256 checksums first.",
+  "new_workload": null,
+  "source_sha256": null,
+  "seeds": [
+    17,
+    29,
+    43,
+    61,
+    97
+  ],
+  "bootstrap": {
+    "clusters": 2000,
+    "seed": 2026,
+    "confidence": 0.95
+  },
+  "primary": {
+    "target": "25%",
+    "policy": "gain67",
+    "control": "failure67",
+    "endpoint": "micro full credit",
+    "material_spend_fraction": 0.05
+  },
+  "secondary": {
+    "target": "50%",
+    "sequential": [
+      "full_retry",
+      "retry",
+      "gain67_retry"
+    ],
+    "latency": "inverse-CDF p95 of logged durations summed within path"
+  },
+  "report": "Report frozen results before diagnostic interpolation. Disclose unsupported draws, budget drift, per-family results, new workload provenance and any deviations."
+}
