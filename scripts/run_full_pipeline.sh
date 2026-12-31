@@ -77,24 +77,8 @@ fi
 
 # --------------------------------------------------------------------- #
 say "Phase 1.3 — judge validation (Tier 2 gate)"
-HUMAN_N=0
-[ -f data/human_labels.jsonl ] && HUMAN_N=$(wc -l < data/human_labels.jsonl | tr -d ' ')
-echo "Human labels on file: $HUMAN_N (spec minimum: 200)"
-if [ "$HUMAN_N" -lt 200 ]; then
-  cat <<'EOF'
-
-  The judge is not yet validated. This is a required deliverable, not an
-  optional one: every result on the open-ended slice is bounded by an
-  agreement number that does not exist yet.
-
-    python scripts/human_label.py --n 200
-
-  Continuing so the rest of the pipeline can be exercised. The generated
-  summary will say plainly that judge validation is missing.
-
-EOF
-fi
-$PY evaluation/judge_validation.py || echo "  (judge validation did not pass or has no data — see the report)"
+# Count valid overlapping ratings only. A failed verdict stops the live report.
+$PY evaluation/judge_validation.py
 
 # --------------------------------------------------------------------- #
 say "Phase 3 — train and compare routers"

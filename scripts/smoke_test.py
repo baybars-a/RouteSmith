@@ -173,7 +173,7 @@ def main() -> None:
     for label, cmd in (
         ("plots", [sys.executable, str(ROOT / "analysis" / "plots.py")]),
         ("make_summary", [sys.executable, str(ROOT / "scripts" / "make_summary.py"),
-                          "--data", str(tmp), "--results", str(tmp)]),
+                          "--data", str(tmp), "--results", str(tmp), "--synthetic"]),
     ):
         if label == "plots":
             # plots.py has no path flags; call the function directly instead.

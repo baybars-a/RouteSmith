@@ -32,9 +32,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys as _sys
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 # Runnable as `python evaluation/judge_validation.py` (the path the project spec
 # names) as well as importable as `evaluation.judge_validation`.
@@ -42,13 +45,43 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in _sys.path:
     _sys.path.insert(0, str(_ROOT))
 
-import numpy as np
-
-from data.schema import RoutingExample, read_jsonl
-from evaluation.label import ACCEPTABLE_THRESHOLD
+from data.schema import RoutingExample, read_jsonl  # noqa: E402
+from evaluation.label import ACCEPTABLE_THRESHOLD  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 KAPPA_BAR = 0.6
+MIN_PAIRS = 200
+
+
+def passes(n, kappa) -> bool:
+    return (type(n) is int and n >= MIN_PAIRS and type(kappa) in (int, float)
+            and math.isfinite(kappa) and KAPPA_BAR <= kappa <= 1)
+
+
+def validated(report) -> bool:
+    """Legacy reports did not check distinct IDs or retain unrounded kappa."""
+    return (isinstance(report, dict) and report.get("min_distinct_pairs") == MIN_PAIRS
+            and report.get("meets_bar") is True
+            and passes(report.get("n"), report.get("cohens_kappa_binary")))
+
+
+def _score(record):
+    value = record.get("score") if isinstance(record, dict) else None
+    return int(value) if type(value) in (int, float) and value in range(1, 6) else None
+
+
+def _small(metadata, field):
+    section = metadata.get(field)
+    entry = section.get("small") if isinstance(section, dict) else None
+    return entry if isinstance(entry, dict) else {}
+
+
+def _json_safe(value):
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(v) for v in value]
+    return None if isinstance(value, float) and not math.isfinite(value) else value
 
 
 # ---------------------------------------------------------------------- #
@@ -70,6 +103,11 @@ def cohens_kappa(a: list[int], b: list[int], weights: str | None = None) -> floa
     obs = np.zeros((k, k), dtype=float)
     for x, y in zip(a, b):
         obs[idx[x], idx[y]] += 1
+    if k == 2 and weights is None:
+        # Keep counts exact until the final division, including at the gate.
+        tn, fp, fn, tp = map(int, obs.ravel())
+        expected = (tn + fp) * (fp + tp) + (fn + tp) * (tn + fn)
+        return 1 - len(a) * (fp + fn) / expected if expected else float("nan")
     n = obs.sum()
     obs /= n
 
@@ -141,17 +179,23 @@ def bootstrap_ci(
 # A. judge vs human
 # ---------------------------------------------------------------------- #
 def judge_vs_human(examples: list[RoutingExample]) -> dict[str, Any]:
-    human, judge = [], []
+    pairs = {}
     for ex in examples:
-        h = (ex.metadata.get("human_label") or {}).get("score")
-        j = (ex.metadata.get("judge") or {}).get("small", {})
-        if h is not None and j.get("ok"):
-            human.append(int(h))
-            judge.append(int(j["score"]))
-
+        if not isinstance(ex.query_id, str) or not ex.query_id.strip() or not isinstance(ex.metadata, dict):
+            continue
+        h = _score(ex.metadata.get("human_label"))
+        j = _small(ex.metadata, "judge")
+        if h is not None and j.get("ok") is True and _score(j) is not None:
+            pairs.setdefault(ex.query_id.strip(), set()).add((h, _score(j)))
+    unique = [next(iter(v)) for v in pairs.values() if len(v) == 1]
+    human, judge = map(list, zip(*unique)) if unique else ([], [])
     n = len(human)
+    gate = {"n": n, "min_distinct_pairs": MIN_PAIRS, "kappa_bar": KAPPA_BAR,
+            "conflicting_ids": len(pairs) - n}
     if n == 0:
-        return {"n": 0, "note": "No overlapping human+judge labels. Run scripts/human_label.py."}
+        note = "FAIL. No valid distinct overlapping ratings. Run scripts/human_label.py."
+        return {**gate, "meets_bar": False, "cohens_kappa_binary": None,
+                "note": note, "interpretation": note}
 
     h_bin = [int(s >= ACCEPTABLE_THRESHOLD) for s in human]
     j_bin = [int(s >= ACCEPTABLE_THRESHOLD) for s in judge]
@@ -167,10 +211,9 @@ def judge_vs_human(examples: list[RoutingExample]) -> dict[str, Any]:
     fn = sum(1 for a, b in zip(h_bin, j_bin) if a == 1 and b == 0)  # judge too strict
 
     result = {
-        "n": n,
-        "meets_bar": bool(k_bin >= KAPPA_BAR),
-        "kappa_bar": KAPPA_BAR,
-        "cohens_kappa_binary": round(k_bin, 4),
+        **gate,
+        "meets_bar": passes(n, k_bin),
+        "cohens_kappa_binary": k_bin if math.isfinite(k_bin) else None,
         "cohens_kappa_binary_ci95": [round(v, 4) for v in bootstrap_ci(cohens_kappa, h_bin, j_bin)],
         "cohens_kappa_quadratic_1to5": round(k_quad, 4),
         "spearman_rho_1to5": round(rho, 4),
@@ -193,7 +236,7 @@ def judge_vs_human(examples: list[RoutingExample]) -> dict[str, Any]:
         },
     }
     result["interpretation"] = _interpret(result)
-    return result
+    return _json_safe(result)
 
 
 def _interpret(r: dict[str, Any]) -> str:
@@ -206,13 +249,10 @@ def _interpret(r: dict[str, Any]) -> str:
         if bias < -0.25
         else "not systematically biased relative to the human"
     )
-    verdict = (
-        f"kappa = {k:.3f} >= {KAPPA_BAR}: the judge is reliable enough to label the "
-        "open-ended slice."
-        if k >= KAPPA_BAR
-        else f"kappa = {k:.3f} < {KAPPA_BAR}: the judge is NOT reliable enough. Revise the "
-        "judge prompt in evaluation/judge.py and re-run. Do not lower the bar."
-    )
+    decision = "PASS" if validated(r) else "FAIL"
+    value = "undefined" if k is None else str(k)
+    verdict = (f"{decision}. Found {r['n']} valid distinct pairs and binary kappa {value}. "
+               f"Requires at least {MIN_PAIRS} pairs and finite binary kappa >= {KAPPA_BAR}.")
     lean = (
         " A lenient judge inflates the measured acceptability rate, which makes the "
         "routing problem look easier than it is."
@@ -236,9 +276,11 @@ def judge_vs_objective(examples: list[RoutingExample]) -> dict[str, Any]:
     """
     rows = []
     for ex in examples:
-        obj = (ex.metadata.get("objective_grade") or {}).get("small", {})
-        j = (ex.metadata.get("judge") or {}).get("small", {})
-        if obj.get("correct") is not None and j.get("ok"):
+        if not isinstance(ex.metadata, dict):
+            continue
+        obj = _small(ex.metadata, "objective_grade")
+        j = _small(ex.metadata, "judge")
+        if obj.get("correct") is not None and j.get("ok") is True and _score(j) is not None:
             rows.append((ex.source_benchmark, bool(obj["correct"]), int(j["score"])))
 
     if not rows:
@@ -279,19 +321,15 @@ def judge_vs_objective(examples: list[RoutingExample]) -> dict[str, Any]:
         "cohens_kappa_ci95": [round(v, 4) for v in bootstrap_ci(cohens_kappa, truth, pred)],
     }
     out["interpretation"] = (
-        "This compares the judge against ground truth rather than against another "
-        "opinion. A judge that separates correct from incorrect answers here is "
-        "trustworthy on the open-ended slice for the same reason; a judge that does "
-        "not is not, regardless of how well it agrees with a human. Report the "
-        "false-accept rate specifically: it is the rate at which the label itself "
-        "tells the router to trust the small model when it should not."
+        "Objective agreement is a separate diagnostic. Only the human overlap "
+        "and binary kappa determine the gate for judged results."
     )
     return out
 
 
 # ---------------------------------------------------------------------- #
 def run(path: Path, out: Path | None) -> dict[str, Any]:
-    examples = read_jsonl(path)
+    examples = read_jsonl(path) if path.is_file() else []
     report = {
         "source": str(path),
         "n_examples": len(examples),
@@ -299,9 +337,10 @@ def run(path: Path, out: Path | None) -> dict[str, Any]:
         "judge_vs_human": judge_vs_human(examples),
         "judge_vs_objective": judge_vs_objective(examples),
     }
+    report = _json_safe(report)
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        out.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     return report
 
 
@@ -315,16 +354,9 @@ def main() -> None:
     print(json.dumps(report, indent=2))
 
     jh = report["judge_vs_human"]
-    if jh.get("n", 0) == 0:
-        print("\nNO HUMAN LABELS YET -- run scripts/human_label.py (>= 200 examples).")
-        print("The project spec requires this validation; it cannot be skipped.")
-    elif not jh["meets_bar"]:
-        raise SystemExit(
-            f"\nFAIL: kappa {jh['cohens_kappa_binary']} < {KAPPA_BAR}. "
-            "Revise the judge prompt and re-run before using judge labels."
-        )
-    else:
-        print(f"\nPASS: kappa {jh['cohens_kappa_binary']} >= {KAPPA_BAR}.")
+    if not validated(jh):
+        raise SystemExit(jh["interpretation"])
+    print(jh["interpretation"])
 
 
 if __name__ == "__main__":

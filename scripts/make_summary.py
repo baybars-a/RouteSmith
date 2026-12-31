@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from evaluation.cost import CostLedger
+from evaluation.judge_validation import validated
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -112,23 +113,23 @@ def section_judge(jv) -> str:
         )
     out = []
     jh = jv.get("judge_vs_human", {})
-    if jh.get("n", 0) == 0:
+    if not jh.get("n") or "min_distinct_pairs" not in jh:
         out += [
-            "**Judge vs. human: NOT YET MEASURED.** " + jh.get("note", ""),
+            "**Judge vs. human failed validation.** Run evaluation/judge_validation.py again.",
             "",
             "This is a required deliverable, not an optional one. No router number in "
             "this document is trustworthy on the judged slice until it exists.",
             "",
         ]
     else:
-        verdict = "PASS" if jh["meets_bar"] else "FAIL"
+        verdict = "PASS" if validated(jh) else "FAIL"
         out += [
             f"**Judge vs. human ({jh['n']} doubly-labeled examples): {verdict}** "
-            f"against a pre-registered bar of kappa >= {jh['kappa_bar']}.",
+            f"requiring at least 200 valid distinct pairs and finite binary kappa >= {jh['kappa_bar']}.",
             "",
             "| Statistic | Value | 95% CI |",
             "|---|---:|---|",
-            f"| Cohen's kappa (binary accept/reject) | {num(jh['cohens_kappa_binary'], 4)} | "
+            f"| Cohen's kappa (binary accept/reject) | {jh['cohens_kappa_binary'] if jh['cohens_kappa_binary'] is not None else 'undefined'} | "
             f"{jh['cohens_kappa_binary_ci95']} |",
             f"| Cohen's kappa (quadratic-weighted, 1-5) | {num(jh['cohens_kappa_quadratic_1to5'], 4)} | — |",
             f"| Spearman's rho (1-5) | {num(jh['spearman_rho_1to5'], 4)} | {jh['spearman_rho_ci95']} |",
@@ -683,7 +684,7 @@ def build_bullets(art: dict[str, Any]) -> str:
 
     # 3 — judge validation
     jh = (jv or {}).get("judge_vs_human", {})
-    if jh.get("n", 0):
+    if validated(jh):
         bullet(
             3, "Label-quality validation",
             f"Hand-labeled {jh['n']} model responses to validate an LLM-as-judge pipeline, "
@@ -768,6 +769,7 @@ def main() -> None:
     # real results.
     ap.add_argument("--data", default=str(ROOT / "data"))
     ap.add_argument("--results", default=str(RESULTS))
+    ap.add_argument("--synthetic", action="store_true", help="Temporary smoke-test rendering only")
     ap.add_argument("--ledger", default=None)
     args = ap.parse_args()
 
@@ -787,6 +789,18 @@ def main() -> None:
     absent = [k for k, v in tracked.items() if not v]
     print(f"Artifacts found:   {present or '(none)'}")
     print(f"Artifacts missing: {absent or '(none)'}")
+    if args.synthetic:
+        if (results_dir.resolve() != data_dir.resolve()
+                or results_dir.resolve().is_relative_to(RESULTS.resolve())
+                or not results_dir.name.startswith("routesmith-smoke-")):
+            raise SystemExit("Synthetic rendering requires the smoke test scratch directory.")
+        (results_dir / "summary.md").write_text(
+            "# Synthetic smoke test only. Judge validation pending.\n\n" + build_summary(art),
+            encoding="utf-8",
+        )
+        return
+    if not validated((art["judge_validation"] or {}).get("judge_vs_human")):
+        raise SystemExit("Live summary blocked. Run evaluation/judge_validation.py and pass the human agreement gate.")
 
     results_dir.mkdir(parents=True, exist_ok=True)
     (results_dir / "summary.md").write_text(build_summary(art), encoding="utf-8")
