@@ -1,0 +1,20 @@
+{
+  "kind": "PROSPECTIVE_ATTESTED",
+  "authorized": false,
+  "source": "",
+  "revision": "",
+  "sha256": "",
+  "collection_method": "",
+  "models": ["gpt-oss-20b", "cogito-v2-1-671b"],
+  "model_identity": "",
+  "compatible": false,
+  "rubric_compatibility": "",
+  "access": {
+    "custodian": "",
+    "previous_access": "",
+    "evidence": "",
+    "attested_utc": "",
+    "unseen_by_policy_designers": false,
+    "used_for_tuning": null
+  }
+}
